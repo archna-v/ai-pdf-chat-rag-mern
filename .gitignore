@@ -1,0 +1,51 @@
+# Backend
+backend/node_modules/
+backend/.env
+backend/uploads/
+backend/.DS_Store
+backend/npm-debug.log
+backend/list-gemini-models.js
+backend/.env.local
+backend/.env.development.local
+backend/.env.test.local
+backend/.env.production.local
+backend/test-gemini-api.js
+
+# Frontend
+frontend/node_modules/
+frontend/build/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/npm-debug.log
+frontend/.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+ARCHITECTURE.md
+PROJECT_MANIFEST.md
+VERIFICATION_REPORT.md
+PROJECT_DELIVERY.md
+QUICKSTART.md
+INDEX.md
+START_HERE.md
+COMPLETION_SUMMARY.md
+QUICK_REFERENCE.md
+FILE_LISTING.md
+VISUAL_GUIDE.md
+DELIVERY_COMPLETE.md
+setup.bat
