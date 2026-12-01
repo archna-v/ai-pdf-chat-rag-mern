@@ -1,390 +1,341 @@
-# Document Intelligence and Knowledge Search Hub
+# AI PDF Chat & Knowledge Search
 
-A complete MERN stack application for uploading documents and using AI to answer questions about them. Built with React, Node.js, Express, MongoDB, and OpenAI/Gemini APIs.
+## About the Project
 
-## 🌟 Features
+I built this project as an AI-powered document chat application using the **MERN stack and Google Gemini AI**.
 
-- **User Authentication**: Secure signup/login with JWT tokens and bcrypt password hashing
-- **Document Upload**: Support for PDF and TXT files
-- **Text Extraction**: Automatic extraction of text from uploaded documents
-- **AI-Powered Q&A**: Ask questions about your documents using OpenAI or Gemini API
-- **RAG (Retrieval Augmented Generation)**: Intelligent retrieval of relevant document chunks
-- **Chat History**: Save and view previous questions and answers
-- **References**: AI responses include source documents and relevant excerpts
-- **User Dashboard**: Manage your uploaded documents
-- **Responsive Design**: Clean, beginner-friendly UI
+The main idea of the project is to allow users to upload PDF or TXT documents and ask questions based on their document content. Instead of manually going through a large document, users can simply ask a question and get an AI-generated answer using the relevant information from their uploaded documents.
+
+I implemented user authentication, document upload and processing, text extraction, document chunking, RAG-based retrieval, AI question answering, and chat history.
 
 ---
 
-## 📋 Prerequisites
+## Features
 
-Before you start, ensure you have:
-- **Node.js** (v14 or higher) installed
-- **MongoDB** (local or Atlas) running
-- **npm** or **yarn** package manager
-- OpenAI API key OR Google Gemini API key
-
----
-
-## 🚀 Installation
-
-### 1. Clone or extract the project
-
-```bash
-cd d:\CODING\webdev\RAG
-```
-
-### 2. Backend Setup
-
-Navigate to the backend folder:
-
-```bash
-cd backend
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Create a `.env` file by copying the example:
-
-```bash
-copy .env.example .env
-```
-
-Edit the `.env` file with your configuration:
-
-```env
-# Database
-MONGODB_URI=mongodb://localhost:27017/rag_db
-
-# JWT
-JWT_SECRET=your_super_secret_jwt_key_change_this_in_production
-
-# AI Provider (choose one: openai or gemini)
-AI_PROVIDER=openai
-OPENAI_API_KEY=your_openai_api_key_here
-GEMINI_API_KEY=your_gemini_api_key_here
-
-# Server
-PORT=5000
-NODE_ENV=development
-
-# File Upload
-MAX_FILE_SIZE=10485760
-```
-
-### 3. Frontend Setup
-
-Navigate to the frontend folder:
-
-```bash
-cd frontend
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
+- User signup and login
+- JWT-based authentication
+- Password hashing using bcryptjs
+- Upload PDF and TXT documents
+- Extract text from uploaded documents
+- Split documents into smaller text chunks
+- Store documents and chunks in MongoDB
+- Ask questions about uploaded documents
+- Generate answers using Google Gemini AI
+- Retrieve relevant document content before generating an answer
+- Show document references and relevant excerpts
+- Save previous questions and answers
+- User dashboard for managing documents
+- File size and file type validation
+- Responsive and beginner-friendly interface
 
 ---
 
-## 🎯 Running the Application
+## Tech Stack
 
-### Start MongoDB
+### Frontend
+- React.js
+- React Router
+- Axios
+- JavaScript
+- HTML/CSS
 
-Make sure MongoDB is running:
+### Backend
+- Node.js
+- Express.js
+- REST APIs
+- Multer for file uploads
 
-```bash
-# If using local MongoDB
-mongod
+### Database
+- MongoDB
+- Mongoose
 
-# Or use MongoDB Atlas (update MONGODB_URI in .env)
-```
+### Authentication
+- JWT
+- bcryptjs
 
-### Start Backend Server
+### AI
+- Google Gemini API
 
-In the `backend` folder, run:
+### Document Processing
+- pdf-parse
+- Text extraction
+- Text chunking
 
-```bash
-npm start
-```
-
-For development with auto-reload:
-
-```bash
-npm run dev
-```
-
-Backend will run on: `http://localhost:5000`
-
-### Start Frontend Server
-
-In a new terminal, navigate to the `frontend` folder:
-
-```bash
-npm start
-```
-
-Frontend will open in your browser at: `http://localhost:3000`
+### RAG
+- Retrieval-Augmented Generation
+- Keyword-based document retrieval
 
 ---
 
-## 📁 Project Structure
+## How the Application Works
 
+The application mainly works in two parts: **document processing** and **question answering**.
+
+### 1. User Authentication
+
+First, the user creates an account or logs in.
+
+When a user registers, the password is hashed using bcryptjs before being stored in MongoDB.
+
+After login, the backend generates a JWT token. I use this token to protect routes and make sure users can only access their own documents and chat history.
+
+---
+
+### 2. Uploading a Document
+
+After logging in, the user can upload a PDF or TXT file.
+
+The upload process works like this:
+
+```text
+User uploads document
+        ↓
+Backend receives the file
+        ↓
+File stored in backend/uploads
+        ↓
+Text extracted from the document
+        ↓
+Text divided into smaller chunks
+        ↓
+Chunks stored in MongoDB
+        ↓
+Document status becomes "ready"
 ```
+
+I used **Multer** to handle file uploads and **pdf-parse** to extract text from PDF files.
+
+The project currently supports files up to **10 MB**.
+
+---
+
+## 3. Document Chunking
+
+After extracting the text, I divide the document into smaller chunks.
+
+I used:
+
+- Chunk size: **1000 characters**
+- Overlap: **200 characters**
+
+The overlap helps preserve some context between consecutive chunks.
+
+For example:
+
+```text
+Chunk 1 → characters 1 - 1000
+Chunk 2 → characters 801 - 1800
+Chunk 3 → characters 1601 - 2600
+```
+
+This makes it easier to retrieve smaller and more relevant portions of a document instead of processing the entire document for every question.
+
+---
+
+## 4. RAG-Based Question Answering
+
+The main AI functionality of my project is based on **Retrieval-Augmented Generation (RAG)**.
+
+When the user asks a question, the backend first searches the user's document chunks for relevant information.
+
+The process is:
+
+```text
+User asks a question
+        ↓
+Backend receives the question
+        ↓
+Relevant document chunks are retrieved
+        ↓
+Question + retrieved context are sent to Gemini
+        ↓
+Gemini generates the answer
+        ↓
+Answer + document references are returned
+        ↓
+Question and answer are saved in history
+```
+
+In my current implementation, I use **keyword-based retrieval** instead of vector embeddings.
+
+The system extracts keywords from the question, checks the document chunks for matching keywords, scores the matches, and selects the most relevant chunks.
+
+---
+
+## 5. Google Gemini Integration
+
+I integrated **Google Gemini API** to generate answers from the retrieved document content.
+
+I keep the Gemini API key inside the backend `.env` file instead of exposing it in the React frontend.
+
+The backend prepares a prompt containing:
+
+- User's question
+- Relevant document content
+- Instructions to answer using the provided context
+
+Gemini then generates the final response.
+
+---
+
+## 6. Chat History
+
+I also implemented chat history so that users can view their previous questions and answers.
+
+Each history record contains information such as:
+
+- User ID
+- Question
+- Answer
+- Referenced document
+- Relevant excerpt
+- AI model
+- Creation date
+
+This allows users to go back and review their previous document-related questions.
+
+---
+
+# Project Structure
+
+```text
 RAG/
+│
 ├── backend/
-│   ├── config/           # Database configuration
-│   ├── controllers/      # Business logic
-│   ├── middleware/       # Auth, file upload middleware
-│   ├── models/           # MongoDB schemas (User, Document, QueryHistory)
-│   ├── routes/           # API routes (auth, documents, chat)
-│   ├── uploads/          # Uploaded files storage
-│   ├── utils/            # Helper functions (text extraction, RAG, AI)
-│   ├── .env.example      # Environment variables example
+│   ├── config/
+│   │   └── Database configuration
+│   │
+│   ├── controllers/
+│   │   └── Application business logic
+│   │
+│   ├── middleware/
+│   │   └── Authentication and file upload middleware
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Document.js
+│   │   └── QueryHistory.js
+│   │
+│   ├── routes/
+│   │   ├── auth routes
+│   │   ├── document routes
+│   │   └── chat routes
+│   │
+│   ├── uploads/
+│   │   └── Uploaded documents
+│   │
+│   ├── utils/
+│   │   ├── textExtractor.js
+│   │   ├── ragRetrieval.js
+│   │   └── aiIntegration.js
+│   │
+│   ├── .env
 │   ├── package.json
-│   └── server.js         # Express app entry point
+│   └── server.js
 │
 └── frontend/
-    ├── public/           # Static files
+    ├── public/
     ├── src/
-    │   ├── components/   # React components
-    │   ├── context/      # React Context (Auth)
-    │   ├── pages/        # Page components
-    │   ├── services/     # API service
-    │   ├── styles/       # Global styles
-    │   ├── App.js        # Main app component
-    │   └── index.js      # React entry point
+    │   ├── components/
+    │   ├── context/
+    │   ├── pages/
+    │   ├── services/
+    │   ├── styles/
+    │   ├── App.js
+    │   └── index.js
+    │
     └── package.json
 ```
 
----
-
-## 🔐 API Endpoints
-
-### Authentication
-
-- `POST /api/auth/signup` - Create new user
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/me` - Get current user (protected)
-
-### Documents
-
-- `POST /api/documents/upload` - Upload document (protected)
-- `GET /api/documents` - Get user documents (protected)
-- `GET /api/documents/:documentId` - Get document details (protected)
-- `DELETE /api/documents/:documentId` - Delete document (protected)
-
-### Chat
-
-- `POST /api/chat/ask` - Ask question about documents (protected)
-- `GET /api/chat/history` - Get chat history (protected)
-- `DELETE /api/chat/history/:historyId` - Delete history entry (protected)
+The project separates the frontend, backend, controllers, routes, models, middleware, and utility functions so that each part has a clear responsibility.
 
 ---
 
-## 💡 How It Works
+# API Endpoints
 
-### 1. Document Upload Flow
+## Authentication
 
-1. User uploads PDF/TXT file
-2. File is saved to `backend/uploads/`
-3. Text is extracted from the file
-4. Text is split into chunks (1000 chars with 200 char overlap)
-5. Chunks are stored in MongoDB with the document
-6. Document status changes: `uploaded` → `processing` → `ready`
-
-### 2. Question Answering Flow
-
-1. User asks a question in the chat
-2. Backend retrieves relevant chunks from user's documents
-3. Chunks are formatted with the question and sent to AI
-4. AI generates answer based only on document content
-5. References (source document + excerpt) are included
-6. Q&A is saved to chat history
-
-### 3. Retrieval Strategy (RAG)
-
-The backend uses **keyword-based retrieval** (no vector embeddings needed):
-- Extracts keywords from the question
-- Searches document chunks for keyword matches
-- Scores chunks by match frequency
-- Returns top 3-5 most relevant chunks
-
-To upgrade to vector embeddings in the future, replace `ragRetrieval.js` with vector similarity search.
-
----
-
-## 🛠️ Configuration
-
-### Environment Variables
-
-Create `.env` in the backend folder:
-
-```env
-MONGODB_URI=mongodb://localhost:27017/rag_db
-JWT_SECRET=your_secret_key
-AI_PROVIDER=openai          # or 'gemini'
-OPENAI_API_KEY=sk-...
-GEMINI_API_KEY=AIza...
-PORT=5000
-MAX_FILE_SIZE=10485760
+```text
+POST /api/auth/signup
+POST /api/auth/login
+GET  /api/auth/me
 ```
 
-### Changing AI Provider
+## Documents
 
-In `backend/utils/aiIntegration.js`, set which AI provider to use:
-
-```javascript
-const provider = process.env.AI_PROVIDER || 'openai'; // Change to 'gemini'
+```text
+POST   /api/documents/upload
+GET    /api/documents
+GET    /api/documents/:documentId
+DELETE /api/documents/:documentId
 ```
 
----
+## Chat
 
-## ⚙️ Troubleshooting
+```text
+POST   /api/chat/ask
+GET    /api/chat/history
+DELETE /api/chat/history/:historyId
+```
 
-### MongoDB Connection Error
-
-**Issue**: `MongooseError: Cannot connect to MongoDB`
-
-**Solution**:
-- Ensure MongoDB is running locally or update `MONGODB_URI` in `.env` with your Atlas connection string
-- Test connection: `mongosh` (if using local MongoDB)
-
-### CORS Error
-
-**Issue**: Frontend cannot connect to backend
-
-**Solution**:
-- Ensure backend is running on `http://localhost:5000`
-- Check `proxy` in `frontend/package.json` is set to `"http://localhost:5000"`
-
-### File Upload Error
-
-**Issue**: Files not uploading
-
-**Solution**:
-- Ensure `backend/uploads/` folder exists and is writable
-- Check file size is under 10MB
-- Only PDF and TXT files are supported
-
-### AI API Error
-
-**Issue**: `401 Unauthorized` from OpenAI/Gemini
-
-**Solution**:
-- Verify API key is correct in `.env`
-- Check API key has sufficient credits/quota
-- Ensure API key environment variable names match: `OPENAI_API_KEY` or `GEMINI_API_KEY`
-
-### Token Expired
-
-**Issue**: `401 Invalid or expired token`
-
-**Solution**:
-- JWT tokens expire after 7 days
-- User needs to login again
-- Tokens are automatically refreshed on app reload if still valid
+These routes are protected where required using authentication middleware.
 
 ---
 
-## 🎓 Learning & Customization
+# Database Design
 
-### To Add Vector Embeddings
+I used MongoDB to store user information, uploaded document information, extracted text, chunks, and chat history.
 
-1. Install `@xenova/transformers` or `sentence-transformers` package
-2. Replace keyword matching in `backend/utils/ragRetrieval.js`
-3. Store embeddings alongside text chunks in MongoDB
-
-### To Add More File Types
-
-1. Update `fileFilter` in `backend/middleware/multer.js`
-2. Add extraction logic in `backend/utils/textExtractor.js`
-3. Test with new file types
-
-### To Add User Profiles
-
-1. Add fields to User schema in `backend/models/User.js`
-2. Create profile edit page in frontend
-3. Add profile API endpoint
-
-### To Improve UI
-
-The frontend uses inline styles for simplicity. To use CSS modules or Tailwind:
-
-1. Install Tailwind: `npm install -D tailwindcss`
-2. Create CSS files in `frontend/src/styles/`
-3. Import and use classes in components
-
----
-
-## 🔒 Security Considerations
-
-- ✅ Passwords are hashed with bcrypt (10 salt rounds)
-- ✅ JWT tokens are signed with secret key
-- ✅ All protected routes check authentication middleware
-- ✅ File uploads are validated (type and size)
-- ✅ User documents are filtered by userId
-- ⚠️ In production: Use HTTPS, enable CORS properly, store secrets in secure vault
-
----
-
-## 📊 Database Schema
-
-### User Collection
+### User
 
 ```javascript
 {
-  _id: ObjectId,
   name: String,
-  email: String (unique),
-  password: String (hashed),
+  email: String,
+  password: String,
   createdAt: Date,
   updatedAt: Date
 }
 ```
 
-### Document Collection
+### Document
 
 ```javascript
 {
-  _id: ObjectId,
   userId: ObjectId,
   fileName: String,
-  fileType: String (pdf/txt),
+  fileType: String,
   filePath: String,
   extractedText: String,
-  status: String (uploaded/processing/ready/failed),
-  errorMessage: String,
-  textChunks: [{
-    index: Number,
-    text: String
-  }],
+  status: String,
+  textChunks: [
+    {
+      index: Number,
+      text: String
+    }
+  ],
   fileSize: Number,
   createdAt: Date,
   updatedAt: Date
 }
 ```
 
-### QueryHistory Collection
+### Query History
 
 ```javascript
 {
-  _id: ObjectId,
   userId: ObjectId,
   question: String,
   answer: String,
-  references: [{
-    documentId: ObjectId,
-    documentName: String,
-    excerpt: String,
-    chunkIndex: Number
-  }],
-  model: String (openai/gemini),
+  references: [
+    {
+      documentId: ObjectId,
+      documentName: String,
+      excerpt: String,
+      chunkIndex: Number
+    }
+  ],
+  model: String,
   tokensUsed: Number,
   createdAt: Date
 }
@@ -392,92 +343,182 @@ The frontend uses inline styles for simplicity. To use CSS modules or Tailwind:
 
 ---
 
-## 🌐 Deployment
+# Security
 
-### Deploy Backend (Node.js)
+I implemented some basic security measures in the application:
 
-**Using Render.com:**
-1. Push code to GitHub
-2. Connect GitHub repo to Render
-3. Set environment variables in Render dashboard
-4. Deploy
+- Passwords are hashed using bcryptjs.
+- JWT is used for authentication.
+- Protected APIs require authentication.
+- User documents are filtered using the user's ID.
+- Uploaded files are validated by type and size.
+- API keys are stored in environment variables instead of frontend code.
 
-**Using Heroku:**
-```bash
-heroku create rag-backend
-heroku config:set MONGODB_URI=...
-git push heroku main
+The project documentation also identifies HTTPS, proper CORS configuration, and secure secret storage as production-level improvements.
+
+---
+
+# Environment Variables
+
+For local development, I configured the backend using environment variables.
+
+```env
+MONGODB_URI=mongodb://localhost:27017/rag_db
+
+JWT_SECRET=your_secret_key
+
+AI_PROVIDER=gemini
+
+GEMINI_API_KEY=your_gemini_api_key
+
+PORT=5000
+
+NODE_ENV=development
+
+MAX_FILE_SIZE=10485760
 ```
 
-### Deploy Frontend (React)
+I kept the actual `.env` file out of GitHub so that sensitive API keys and database credentials are not exposed.
 
-**Using Vercel:**
+---
+
+# Running the Project Locally
+
+### Backend
+
 ```bash
-npm install -g vercel
-vercel
+cd backend
+npm install
+npm start
 ```
 
-**Using GitHub Pages:**
-```bash
-npm run build
-# Deploy build/ folder to GitHub Pages
+The backend runs on:
+
+```text
+http://localhost:5000
 ```
 
----
+### Frontend
 
-## 📝 Known Limitations
+Open another terminal:
 
-1. **No Vector Embeddings**: Uses simple keyword matching instead of semantic search
-2. **File Size Limit**: Max 10MB per file (can be increased in `.env`)
-3. **No Caching**: Each question searches all documents (slow with many docs)
-4. **Single AI Model**: Choose OpenAI or Gemini, not both
-5. **No Image/Scanned PDF Support**: Only text-based PDFs
-6. **No Collaborative Features**: Each user has separate documents
-7. **No Rate Limiting**: No API rate limits implemented
-8. **Synchronous Text Extraction**: File extraction is async but chat waits for upload completion
+```bash
+cd frontend
+npm install
+npm start
+```
 
----
+The frontend runs on:
 
-## 🚀 Future Enhancements
+```text
+http://localhost:3000
+```
 
-- [ ] Vector embeddings with semantic search
-- [ ] Support for multiple AI providers simultaneously
-- [ ] Document sharing between users
-- [ ] Advanced search filters
-- [ ] Document summarization
-- [ ] Real-time collaboration
-- [ ] Mobile app version
-- [ ] API rate limiting
-- [ ] Usage analytics dashboard
-- [ ] Support for images in documents
+MongoDB also needs to be running locally or the application can be configured to use MongoDB Atlas.
 
 ---
 
-## 📞 Support
+# What I Learned From This Project
 
-For issues or questions:
-1. Check the Troubleshooting section
-2. Review backend logs in terminal
-3. Check browser console for frontend errors
-4. Verify environment variables are set correctly
+While building this project, I got practical experience with:
+
+- Building a full-stack MERN application
+- Creating REST APIs using Express.js
+- Connecting Node.js with MongoDB
+- User authentication using JWT
+- Password hashing using bcryptjs
+- Handling PDF uploads
+- Extracting text from documents
+- Splitting documents into chunks
+- Implementing a basic RAG pipeline
+- Integrating Google Gemini API
+- Managing frontend and backend communication using Axios
+- Working with environment variables
+- Debugging backend and frontend issues
+- Structuring a real-world full-stack project
 
 ---
 
-## 📄 License
+# Challenges I Faced
 
-This project is open source and available under the MIT License.
+One of the main challenges was connecting all the different parts of the application together.
+
+I had to handle:
+
+1. User authentication
+2. File uploads
+3. PDF text extraction
+4. Document processing
+5. MongoDB storage
+6. RAG-based retrieval
+7. Gemini API integration
+8. Frontend-backend communication
+
+I also had to debug issues related to MongoDB connections, file upload paths, environment variables, and AI model/API configuration.
 
 ---
 
-## 👨‍💻 Built With
+# Current Limitations
 
-- **React 18** - Frontend UI
-- **Express.js** - Backend API
-- **MongoDB** - Database
-- **JWT** - Authentication
-- **bcryptjs** - Password hashing
-- **Multer** - File uploads
-- **pdf-parse** - PDF text extraction
-- **OpenAI/Gemini** - AI responses
+The current version has some limitations:
 
-Enjoy building! 🎉
+- RAG uses keyword matching instead of vector embeddings.
+- Maximum file size is 10 MB.
+- Scanned/image-based PDFs are not supported.
+- There is no document collaboration feature.
+- There is no API rate limiting.
+- The current retrieval approach may become slower with a large number of documents.
+
+These are areas I would improve in a future version.
+
+---
+
+# Future Improvements
+
+If I continue improving this project, I would like to add:
+
+- Vector embeddings for semantic search
+- MongoDB Vector Search or another vector database
+- Better document retrieval
+- OCR support for scanned PDFs
+- Document summarization
+- Multiple AI model support
+- Document sharing
+- Advanced search filters
+- API rate limiting
+- Usage analytics
+- Image support inside documents
+
+---
+
+# My Project Summary
+
+This project helped me understand how a modern AI-powered full-stack application works.
+
+The complete flow is:
+
+```text
+React Frontend
+      ↓
+Express / Node.js Backend
+      ↓
+User Authentication
+      ↓
+Document Upload
+      ↓
+PDF Text Extraction
+      ↓
+Text Chunking
+      ↓
+MongoDB
+      ↓
+Keyword-based Retrieval
+      ↓
+Google Gemini
+      ↓
+AI Answer + References
+      ↓
+React Frontend
+```
+
+Overall, I built this project to combine **MERN development with AI and RAG concepts** and to create a practical application where users can interact with their own documents using natural-language questions.
